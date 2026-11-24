@@ -4,7 +4,7 @@
 
 {
     "name": "Factur-X Invoices Import for France",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Localisation",
     "license": "AGPL-3",
     "summary": "France-specific module to import Factur-X invoices",
@@ -15,6 +15,6 @@
         "account_invoice_import_facturx",
         "l10n_fr_business_document_import",
     ],
-    "auto_install": True,
-    "installable": True,
+    "auto_install": False,
+    "installable": False,
 }
