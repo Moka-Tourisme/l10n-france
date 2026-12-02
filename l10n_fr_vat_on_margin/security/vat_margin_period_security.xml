@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Moka Tourisme (https://www.mokatourisme.fr)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+    <record id="vat_margin_period_comp_rule" model="ir.rule">
+        <field name="name">VAT on margin period: multi-company</field>
+        <field name="model_id" ref="model_vat_margin_period" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="vat_margin_period_line_comp_rule" model="ir.rule">
+        <field name="name">VAT on margin detail: multi-company</field>
+        <field name="model_id" ref="model_vat_margin_period_line" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

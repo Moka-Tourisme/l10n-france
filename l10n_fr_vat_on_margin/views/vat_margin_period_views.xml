@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Moka Tourisme (https://www.mokatourisme.fr)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Detail -->
+    <record id="vat_margin_period_line_view_list" model="ir.ui.view">
+        <field name="name">vat.margin.period.line.list</field>
+        <field name="model">vat.margin.period.line</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="period_id" optional="hide" />
+                <field name="payment_date" />
+                <field name="sale_order_name" />
+                <field name="partner_id" />
+                <field name="move_id" />
+                <field name="payment_move_id" optional="show" />
+                <field name="direction" />
+                <field name="amount" optional="show" sum="Total" />
+                <field name="margin_ratio" widget="percentage" optional="show" />
+                <field name="amount_margin" sum="Total" />
+                <field name="amount_signed" sum="Total" optional="hide" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
+                <field name="currency_id" column_invisible="True" />
+            </list>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_line_view_pivot" model="ir.ui.view">
+        <field name="name">vat.margin.period.line.pivot</field>
+        <field name="model">vat.margin.period.line</field>
+        <field name="arch" type="xml">
+            <pivot sample="1">
+                <field name="sale_order_name" type="row" />
+                <field name="direction" type="col" />
+                <field name="amount_signed" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_line_view_search" model="ir.ui.view">
+        <field name="name">vat.margin.period.line.search</field>
+        <field name="model">vat.margin.period.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sale_order_name" />
+                <field name="partner_id" />
+                <field name="move_id" />
+                <field name="period_id" />
+                <filter
+                    name="receipts"
+                    string="Receipts"
+                    domain="[('direction', '=', 'in')]"
+                />
+                <filter
+                    name="expenses"
+                    string="Expenses"
+                    domain="[('direction', '=', 'out')]"
+                />
+                <group>
+                    <filter
+                        name="group_by_sale_order"
+                        string="Sales Order"
+                        context="{'group_by': 'sale_order_name'}"
+                    />
+                    <filter
+                        name="group_by_partner"
+                        string="Partner"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                    <filter
+                        name="group_by_direction"
+                        string="Type"
+                        context="{'group_by': 'direction'}"
+                    />
+                    <filter
+                        name="group_by_period"
+                        string="Period"
+                        context="{'group_by': 'period_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_line_action" model="ir.actions.act_window">
+        <field name="name">VAT on Margin Detail</field>
+        <field name="res_model">vat.margin.period.line</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+
+    <!-- Periods -->
+    <record id="vat_margin_period_view_list" model="ir.ui.view">
+        <field name="name">vat.margin.period.list</field>
+        <field name="model">vat.margin.period</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'">
+                <field name="name" />
+                <field name="date_from" optional="hide" />
+                <field name="date_to" optional="hide" />
+                <field name="amount_received" />
+                <field name="amount_paid" />
+                <field name="carry_in" optional="show" />
+                <field name="base_ttc" />
+                <field name="tax_amount" sum="Total" />
+                <field name="carry_out" optional="show" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="show"
+                />
+                <field name="currency_id" column_invisible="True" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-success="state == 'posted'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_view_form" model="ir.ui.view">
+        <field name="name">vat.margin.period.form</field>
+        <field name="model">vat.margin.period</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_compute"
+                        string="Compute"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft' or line_ids"
+                        groups="account.group_account_manager"
+                    />
+                    <button
+                        name="action_compute"
+                        string="Compute"
+                        type="object"
+                        invisible="state != 'draft' or not line_ids"
+                        groups="account.group_account_manager"
+                    />
+                    <button
+                        name="action_post"
+                        string="Post"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft' or not line_ids"
+                        groups="account.group_account_manager"
+                    />
+                    <button
+                        name="action_cancel"
+                        string="Cancel"
+                        type="object"
+                        invisible="state == 'cancel'"
+                        confirm="The journal entry of a posted period is reversed and the period goes back to draft. A draft period is cancelled. Continue?"
+                        groups="account.group_account_manager"
+                    />
+                    <button
+                        name="action_draft"
+                        string="Reset to Draft"
+                        type="object"
+                        invisible="state != 'cancel'"
+                        groups="account.group_account_manager"
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,posted"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_move"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-bars"
+                            invisible="not move_id"
+                        >
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Journal Entry</span>
+                            </div>
+                        </button>
+                        <button
+                            name="action_open_lines"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-list"
+                            invisible="not line_count"
+                        >
+                            <field
+                                name="line_count"
+                                widget="statinfo"
+                                string="Payments"
+                            />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="period" string="Period">
+                            <field
+                                name="date_from"
+                                readonly="state != 'draft' or line_ids"
+                            />
+                            <field name="date_to" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="move_id" invisible="not move_id" />
+                            <field name="currency_id" invisible="1" />
+                            <field name="has_previous" invisible="1" />
+                        </group>
+                        <group name="amounts" string="Margin">
+                            <field name="amount_received" />
+                            <field name="amount_paid" />
+                            <field
+                                name="carry_in"
+                                readonly="state != 'draft' or has_previous"
+                            />
+                            <field name="base_ttc" />
+                            <field name="base_ht" invisible="not tax_amount" />
+                            <field name="tax_amount" />
+                            <field name="carry_out" invisible="not carry_out" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="detail" string="Detail">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="payment_date" />
+                                    <field name="sale_order_name" />
+                                    <field name="partner_id" />
+                                    <field name="move_id" />
+                                    <field name="direction" />
+                                    <field name="amount" />
+                                    <field name="margin_ratio" widget="percentage" />
+                                    <field name="amount_margin" sum="Total" />
+                                    <field name="currency_id" column_invisible="True" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_view_search" model="ir.ui.view">
+        <field name="name">vat.margin.period.search</field>
+        <field name="model">vat.margin.period</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="draft"
+                    string="Draft"
+                    domain="[('state', '=', 'draft')]"
+                />
+                <filter
+                    name="posted"
+                    string="Posted"
+                    domain="[('state', '=', 'posted')]"
+                />
+                <separator />
+                <filter name="date_from" string="Period" date="date_from" />
+            </search>
+        </field>
+    </record>
+
+    <record id="vat_margin_period_action" model="ir.actions.act_window">
+        <field name="name">VAT on Margin</field>
+        <field name="res_model">vat.margin.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Declare the VAT on margin of a month</p>
+            <p>
+                Each month, the period reads the customer and supplier payments
+                of the files under the margin scheme and posts the VAT on the
+                margin, which feeds box 08 of the VAT return.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_vat_margin_declarations"
+        name="Declarations"
+        parent="account.menu_finance_entries"
+        sequence="70"
+        groups="account.group_account_user"
+    >
+        <menuitem
+            id="menu_vat_margin_period"
+            action="vat_margin_period_action"
+            sequence="10"
+        />
+    </menuitem>
+</odoo>
