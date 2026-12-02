@@ -6,15 +6,53 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 15:22+0000\n"
-"PO-Revision-Date: 2026-12-02 15:22+0000\n"
+"POT-Creation-Date: 2026-12-02 19:38+0000\n"
+"PO-Revision-Date: 2026-12-02 19:38+0000\n"
 "Last-Translator: \n"
-"Language-Team: French\n"
+"Language-Team: \n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: fr\n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"%(period)s cannot be posted while an earlier period is still in draft: post "
+"the months in order."
+msgstr ""
+"%(period)s ne peut pas être comptabilisée tant qu'une période antérieure est"
+" en brouillon : comptabilisez les mois dans l'ordre."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"%(period)s cannot go back to draft: a later period is already posted. Cancel"
+" the later periods first."
+msgstr ""
+"%(period)s ne peut pas revenir en brouillon : une période suivante est déjà "
+"comptabilisée. Annulez d'abord les périodes suivantes."
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "<span class=\"o_stat_text\">Journal Entry</span>"
+msgstr "<span class=\"o_stat_text\">Écriture comptable</span>"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "A VAT on margin period starts on the first day of a month."
+msgstr "Une période de TVA sur marge commence le premier jour d'un mois."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "A posted period cannot be deleted: cancel it first."
+msgstr ""
+"Une période comptabilisée ne peut pas être supprimée : annulez-la d'abord."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_account_chart_template
@@ -25,20 +63,61 @@ msgstr "Modèle de plan comptable"
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.res_config_settings_view_form
 msgid ""
 "Accounts, journal and tax of the monthly margin VAT entry (travel agencies)."
-msgstr "Comptes, journal et taxe de l'écriture mensuelle de TVA sur marge (agences de voyages)."
+msgstr ""
+"Comptes, journal et taxe de l'écriture mensuelle de TVA sur marge (agences "
+"de voyages)."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_needaction
+msgid "Action Needed"
+msgstr "Action nécessaire"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount
+msgid "Amount of the reconciliation; negative for a refund."
+msgstr "Montant du lettrage ; négatif pour un avoir."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields.selection,name:l10n_fr_vat_on_margin.selection__vat_margin_period__state__cancel
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__carry_in
+msgid "Carry-over In"
+msgstr "Report entrant"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__carry_out
+msgid "Carry-over Out"
+msgstr "Report sortant"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_account_fiscal_position__vat_on_margin
 msgid ""
 "Check this box if the fiscal position applies the margin scheme of travel "
 "agencies."
-msgstr "Cochez cette case si la position fiscale applique le régime de la marge des agences de voyages."
+msgstr ""
+"Cochez cette case si la position fiscale applique le régime de la marge des "
+"agences de voyages."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_account_edi_common
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
-msgstr "Fonctions communes aux documents EDI : génération des données, contraintes, etc."
+msgstr ""
+"Fonctions communes aux documents EDI : génération des données, contraintes, "
+"etc."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_res_company
@@ -46,9 +125,117 @@ msgid "Companies"
 msgstr "Sociétés"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__company_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Compute"
+msgstr "Calculer"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_res_config_settings
 msgid "Config Settings"
 msgstr "Paramètres de configuration"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__create_uid
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__create_date
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__currency_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__amount_received
+msgid ""
+"Customer payments of the period, for their part under the margin scheme; "
+"refunds are deducted."
+msgstr ""
+"Paiements clients de la période, pour leur part soumise au régime de la "
+"marge ; les remboursements sont déduits."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.ui.menu,name:l10n_fr_vat_on_margin.menu_vat_margin_declarations
+msgid "Declarations"
+msgstr "Déclarations"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.actions.act_window,help:l10n_fr_vat_on_margin.vat_margin_period_action
+msgid "Declare the VAT on margin of a month"
+msgstr "Déclarer la TVA sur marge d'un mois"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__line_ids
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Detail"
+msgstr "Détail"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__direction
+msgid "Direction"
+msgstr "Sens"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__display_name
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__move_id
+msgid "Document"
+msgstr "Pièce"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__source_line_id
+msgid "Document Item"
+msgstr "Ligne de la pièce"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields.selection,name:l10n_fr_vat_on_margin.selection__vat_margin_period__state__draft
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_search
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.actions.act_window,help:l10n_fr_vat_on_margin.vat_margin_period_action
+msgid ""
+"Each month, the period reads the customer and supplier payments\n"
+"                of the files under the margin scheme and posts the VAT on the\n"
+"                margin, which feeds box 08 of the VAT return."
+msgstr ""
+"Chaque mois, la période lit les paiements clients et fournisseurs\n"
+"                des dossiers au régime de la marge et comptabilise la TVA sur la\n"
+"                marge, qui alimente la ligne 08 de la déclaration de TVA."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__date_to
+msgid "End Date"
+msgstr "Date de fin"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields.selection,name:l10n_fr_vat_on_margin.selection__vat_margin_period_line__direction__out
+msgid "Expense"
+msgstr "Dépense"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__amount_paid
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+msgid "Expenses"
+msgstr "Dépenses"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_account_fiscal_position
@@ -56,11 +243,49 @@ msgid "Fiscal Position"
 msgstr "Position fiscale"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__has_previous
+msgid "Has Previous"
+msgstr "A une période précédente"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_error
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_ht_account_id
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ht_account_id
 msgid ""
 "Income account credited by the monthly entry with the margin excluding VAT."
-msgstr "Compte de produits crédité par l'écriture mensuelle de la marge hors taxes."
+msgstr ""
+"Compte de produits crédité par l'écriture mensuelle de la marge hors taxes."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_ttc_account_id
@@ -68,7 +293,57 @@ msgstr "Compte de produits crédité par l'écriture mensuelle de la marge hors 
 msgid ""
 "Income account debited by the monthly entry: it holds the sales of the "
 "margin scheme at their VAT-included amount."
-msgstr "Compte de produits débité par l'écriture mensuelle : il porte les ventes du régime de la marge pour leur montant TTC."
+msgstr ""
+"Compte de produits débité par l'écriture mensuelle : il porte les ventes du "
+"régime de la marge pour leur montant TTC."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__move_id
+msgid "Journal Entry"
+msgstr "Écriture comptable"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "Journal entry %(move)s reversed by %(reversal)s."
+msgstr "Écriture %(move)s extournée par %(reversal)s."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__write_uid
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__write_date
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__line_count
+msgid "Line Count"
+msgstr "Nombre de lignes"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Margin"
+msgstr "Marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__base_ht
+msgid "Margin (VAT excl.)"
+msgstr "Marge HT"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__base_ttc
+msgid "Margin (VAT incl.)"
+msgstr "Marge TTC"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_ht_account_id
@@ -77,10 +352,20 @@ msgid "Margin Account (VAT excl.)"
 msgstr "Compte de marge (HT)"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount_signed
+msgid "Margin Contribution"
+msgstr "Contribution à la marge"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_ttc_account_id
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ttc_account_id
 msgid "Margin Sales Account (VAT incl.)"
 msgstr "Compte de ventes sur marge (TTC)"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__margin_ratio
+msgid "Margin Share"
+msgstr "Part au régime"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_journal_id
@@ -95,10 +380,125 @@ msgid "Margin VAT Tax"
 msgstr "Taxe de TVA sur marge"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_journal_id
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_journal_id
 msgid "Miscellaneous journal that receives the monthly margin VAT entry."
-msgstr "Journal d'opérations diverses qui reçoit l'écriture mensuelle de TVA sur marge."
+msgstr ""
+"Journal d'opérations diverses qui reçoit l'écriture mensuelle de TVA sur "
+"marge."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__carry_in
+msgid ""
+"Negative margin brought forward from the previous period, deducted from this"
+" one. Read from the previous period; it can be typed only on the first "
+"period of the company (opening balance)."
+msgstr ""
+"Marge négative reportée de la période précédente, déduite de celle-ci. Lue "
+"sur la période précédente ; saisissable seulement sur la première période de"
+" la société (reprise)."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__carry_out
+msgid "Negative margin brought forward to the next period."
+msgstr "Marge négative reportée sur la période suivante."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur d'envoi"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "Only a draft period can be computed."
+msgstr "Seule une période en brouillon peut être calculée."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "Only a draft period can be posted."
+msgstr "Seule une période en brouillon peut être comptabilisée."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__margin_ratio
+msgid "Part of the document under the margin scheme."
+msgstr "Part de la pièce soumise au régime de la marge."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__partner_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+msgid "Partner"
+msgstr "Partenaire"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__payment_move_id
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__payment_date
+msgid "Payment Date"
+msgstr "Date de paiement"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__counterpart_line_id
+msgid "Payment Item"
+msgstr "Ligne du paiement"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Payments"
+msgstr "Paiements"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__period_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_search
+msgid "Period"
+msgstr "Période"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Post"
+msgstr "Comptabiliser"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields.selection,name:l10n_fr_vat_on_margin.selection__vat_margin_period__state__posted
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_search
+msgid "Posted"
+msgstr "Comptabilisée"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_product_template
@@ -111,6 +511,103 @@ msgid "Product Category"
 msgstr "Catégorie d'article"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields.selection,name:l10n_fr_vat_on_margin.selection__vat_margin_period_line__direction__in
+msgid "Receipt"
+msgstr "Encaissement"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__amount_received
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+msgid "Receipts"
+msgstr "Encaissements"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__base_ttc
+msgid "Receipts minus expenses minus the carry-over in."
+msgstr "Encaissements moins dépenses moins le report entrant."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount
+msgid "Reconciled Amount"
+msgstr "Montant lettré"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount_margin
+msgid "Reconciled amount times the margin share."
+msgstr "Montant lettré multiplié par la part au régime."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__partial_id
+msgid "Reconciliation"
+msgstr "Lettrage"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid "Reset to Draft"
+msgstr "Remettre en brouillon"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount_margin
+msgid "Retained Amount"
+msgstr "Montant retenu"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount_signed
+msgid "Retained amount, negative for an expense: the total is the margin."
+msgstr "Montant retenu, négatif pour une dépense : le total donne la marge."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "Reversal of: %s"
+msgstr "Extourne de : %s"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi du SMS"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__sale_order_name
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+msgid "Sales Order"
+msgstr "Dossier"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"Set the following in Accounting > Configuration > Settings > VAT on Margin: "
+"%(fields)s"
+msgstr ""
+"Renseignez dans Comptabilité > Configuration > Paramètres > TVA sur marge : "
+"%(fields)s"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__date_from
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__state
+msgid "State"
+msgstr "Statut"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__amount_paid
+msgid ""
+"Supplier payments of the period, for their part under the margin scheme; "
+"refunds are deducted."
+msgstr ""
+"Paiements fournisseurs de la période, pour leur part soumise au régime de la"
+" marge ; les remboursements sont déduits."
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_account_tax
 msgid "Tax"
 msgstr "Taxe"
@@ -119,14 +616,27 @@ msgstr "Taxe"
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_tax_id
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_tax_id
 msgid "Tax used by the monthly entry. It feeds the VAT return (box 08)."
-msgstr "Taxe utilisée par l'écriture mensuelle. Elle alimente la déclaration de TVA (ligne 08)."
+msgstr ""
+"Taxe utilisée par l'écriture mensuelle. Elle alimente la déclaration de TVA "
+"(ligne 08)."
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+msgid ""
+"The journal entry of a posted period is reversed and the period goes back to"
+" draft. A draft period is cancelled. Continue?"
+msgstr ""
+"L'écriture d'une période comptabilisée est extournée et la période revient "
+"en brouillon. Une période en brouillon est annulée. Continuer ?"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_account_tax__vat_on_margin
 msgid ""
 "The lines carrying this tax belong to the margin scheme of travel agencies: "
 "the VAT is declared on the margin, not on the invoice."
-msgstr "Les lignes portant cette taxe relèvent du régime de la marge des agences de voyages : la TVA se déclare sur la marge, pas sur la facture."
+msgstr ""
+"Les lignes portant cette taxe relèvent du régime de la marge des agences de "
+"voyages : la TVA se déclare sur la marge, pas sur la facture."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_product__vat_on_margin
@@ -137,15 +647,86 @@ msgstr "L'article est vendu sous le régime de la marge."
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_category__vat_on_margin
 msgid "The products of this category are sold under the margin scheme."
-msgstr "Les articles de cette catégorie sont vendus sous le régime de la marge."
+msgstr ""
+"Les articles de cette catégorie sont vendus sous le régime de la marge."
 
 #. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"The tax %(tax)s needs exactly one tax repartition line with an account."
+msgstr ""
+"La taxe %(tax)s doit avoir exactement une ligne de répartition de taxe avec "
+"un compte."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "There is already a VAT on margin period for %(month)s."
+msgstr "Il existe déjà une période de TVA sur marge pour %(month)s."
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__sale_order_name
+msgid ""
+"Travel file the document belongs to: the sales order of the invoice, or the "
+"one the purchase order was created from."
+msgstr ""
+"Dossier de voyage de la pièce : le devis de la facture, ou celui d'où vient "
+"la commande fournisseur."
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
+msgid "Type"
+msgstr "Type"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.actions.act_window,name:l10n_fr_vat_on_margin.vat_margin_period_action
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_account_fiscal_position__vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_account_tax__vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_category__vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_product__vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_template__vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__tax_amount
+#: model:ir.ui.menu,name:l10n_fr_vat_on_margin.menu_vat_margin_period
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.view_account_tax_search
 msgid "VAT on Margin"
 msgstr "TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.actions.act_window,name:l10n_fr_vat_on_margin.vat_margin_period_line_action
+msgid "VAT on Margin Detail"
+msgstr "Détail de la TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_vat_margin_period
+msgid "VAT on Margin Period"
+msgstr "Période de TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_vat_margin_period_line
+msgid "VAT on Margin Period Detail"
+msgstr "Détail d'une période de TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "VAT on margin %(period)s"
+msgstr "TVA sur marge %(period)s"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges sur le site web"

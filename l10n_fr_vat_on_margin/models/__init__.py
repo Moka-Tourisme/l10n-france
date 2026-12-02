@@ -6,3 +6,4 @@ from . import res_company
 from . import res_config_settings
 from . import account_edi_common
 from . import account_chart_template
+from . import vat_margin_period
