@@ -301,7 +301,7 @@ class AccountChartTemplate(models.AbstractModel):
                 )
         # Only what is missing is created: a second run (reinstall) must not
         # stack repartition lines on a tax that already exists.
-        for model, records in wanted.items():
+        for records in wanted.values():
             for xmlid in list(records):
                 if Template.ref(xmlid, raise_if_not_found=False):
                     del records[xmlid]
