@@ -1,0 +1,151 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_fr_vat_on_margin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 15:22+0000\n"
+"PO-Revision-Date: 2026-12-02 15:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: fr\n"
+"Plural-Forms: \n"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_account_chart_template
+msgid "Account Chart Template"
+msgstr "Modèle de plan comptable"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.res_config_settings_view_form
+msgid ""
+"Accounts, journal and tax of the monthly margin VAT entry (travel agencies)."
+msgstr "Comptes, journal et taxe de l'écriture mensuelle de TVA sur marge (agences de voyages)."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_account_fiscal_position__vat_on_margin
+msgid ""
+"Check this box if the fiscal position applies the margin scheme of travel "
+"agencies."
+msgstr "Cochez cette case si la position fiscale applique le régime de la marge des agences de voyages."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_account_edi_common
+msgid ""
+"Common functions for EDI documents: generate the data, the constraints, etc"
+msgstr "Fonctions communes aux documents EDI : génération des données, contraintes, etc."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_account_fiscal_position
+msgid "Fiscal Position"
+msgstr "Position fiscale"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_ht_account_id
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ht_account_id
+msgid ""
+"Income account credited by the monthly entry with the margin excluding VAT."
+msgstr "Compte de produits crédité par l'écriture mensuelle de la marge hors taxes."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_ttc_account_id
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ttc_account_id
+msgid ""
+"Income account debited by the monthly entry: it holds the sales of the "
+"margin scheme at their VAT-included amount."
+msgstr "Compte de produits débité par l'écriture mensuelle : il porte les ventes du régime de la marge pour leur montant TTC."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_ht_account_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ht_account_id
+msgid "Margin Account (VAT excl.)"
+msgstr "Compte de marge (HT)"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_ttc_account_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_ttc_account_id
+msgid "Margin Sales Account (VAT incl.)"
+msgstr "Compte de ventes sur marge (TTC)"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_journal_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_journal_id
+msgid "Margin VAT Journal"
+msgstr "Journal de TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_company__vat_margin_tax_id
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_tax_id
+msgid "Margin VAT Tax"
+msgstr "Taxe de TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_journal_id
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_journal_id
+msgid "Miscellaneous journal that receives the monthly margin VAT entry."
+msgstr "Journal d'opérations diverses qui reçoit l'écriture mensuelle de TVA sur marge."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_product_template
+msgid "Product"
+msgstr "Produit"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_product_category
+msgid "Product Category"
+msgstr "Catégorie d'article"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model,name:l10n_fr_vat_on_margin.model_account_tax
+msgid "Tax"
+msgstr "Taxe"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_company__vat_margin_tax_id
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_res_config_settings__vat_margin_tax_id
+msgid "Tax used by the monthly entry. It feeds the VAT return (box 08)."
+msgstr "Taxe utilisée par l'écriture mensuelle. Elle alimente la déclaration de TVA (ligne 08)."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_account_tax__vat_on_margin
+msgid ""
+"The lines carrying this tax belong to the margin scheme of travel agencies: "
+"the VAT is declared on the margin, not on the invoice."
+msgstr "Les lignes portant cette taxe relèvent du régime de la marge des agences de voyages : la TVA se déclare sur la marge, pas sur la facture."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_product__vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_template__vat_on_margin
+msgid "The product is sold under the margin scheme."
+msgstr "L'article est vendu sous le régime de la marge."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_category__vat_on_margin
+msgid "The products of this category are sold under the margin scheme."
+msgstr "Les articles de cette catégorie sont vendus sous le régime de la marge."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_account_fiscal_position__vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_account_tax__vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_category__vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_product__vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_template__vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.view_account_tax_search
+msgid "VAT on Margin"
+msgstr "TVA sur marge"
