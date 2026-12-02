@@ -1,0 +1,274 @@
+# Copyright 2026 Moka Tourisme (https://www.mokatourisme.fr)
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+from lxml import etree
+
+from odoo import Command
+from odoo.tests import tagged
+
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+NS = {
+    "cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+    "cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+}
+
+
+@tagged("post_install", "-at_install", "post_install_l10n")
+class TestVatOnMargin(AccountTestInvoicingCommon):
+    @classmethod
+    @AccountTestInvoicingCommon.setup_country("fr")
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.company_data["company"]
+        cls.company.write(
+            {
+                "vat": "FR23334175221",
+                "street": "1 rue de la Paix",
+                "zip": "75002",
+                "city": "Paris",
+                "email": "agence@example.com",
+                "phone": "0102030405",
+            }
+        )
+        cls.position = cls.env["account.fiscal.position"].search(
+            [("company_id", "=", cls.company.id), ("vat_on_margin", "=", True)]
+        )
+        cls.tax_20_service = cls.env.ref(
+            f"account.{cls.company.id}_tva_normale_encaissement"
+        )
+        cls.company.partner_id.write(
+            {"peppol_eas": "0009", "peppol_endpoint": "73282932000074"}
+        )
+        cls.other_company = cls.setup_other_company()["company"]
+        cls.partner = cls.env["res.partner"].create(
+            {
+                "name": "Famille Dupont",
+                "country_id": cls.env.ref("base.fr").id,
+                "street": "3 rue des Lilas",
+                "zip": "62100",
+                "city": "Calais",
+                "email": "dupont@example.com",
+                "peppol_eas": "0009",
+                "peppol_endpoint": "73282932000074",
+            }
+        )
+
+    def _invoice(self, position=None, move_type="out_invoice", amount=1200.0):
+        invoice = self.env["account.move"].create(
+            {
+                "move_type": move_type,
+                "partner_id": self.partner.id,
+                "invoice_date": "2026-12-02",
+                "fiscal_position_id": position.id if position else False,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Séjour à Nice",
+                            "quantity": 1,
+                            "price_unit": amount,
+                            "account_id": self.env.ref(
+                                f"account.{self.company.id}_pcg_706"
+                            ).id,
+                            "tax_ids": [Command.set(self.tax_20_service.ids)],
+                        }
+                    )
+                ],
+            }
+        )
+        return invoice
+
+    def _apply_position(self, invoice):
+        """Remap the lines as the form does when the position is picked."""
+        for line in invoice.invoice_line_ids:
+            line.tax_ids = invoice.fiscal_position_id.map_tax(line.tax_ids)
+            line.account_id = invoice.fiscal_position_id.map_account(line.account_id)
+
+    def test_position_exists_and_is_flagged(self):
+        self.assertEqual(len(self.position), 1)
+        self.assertEqual(self.position.name, "Package, margin scheme")
+
+    def test_sale_without_position_keeps_normal_vat(self):
+        """A guided tour sold alone: 20% VAT as usual, nothing at the margin
+        scheme, no legal mention."""
+        invoice = self._invoice(amount=100.0)
+        invoice.action_post()
+        self.assertEqual(invoice.amount_tax, 20.0)
+        self.assertFalse(invoice.line_ids.tax_ids.filtered("vat_on_margin"))
+        self.assertFalse(
+            invoice.line_ids.account_id.filtered(
+                lambda a: a.code in ("706500", "706510", "445715")
+            )
+        )
+        self.assertFalse(invoice.taxes_legal_notes)
+
+    def test_sale_with_position_has_no_vat_and_the_mention(self):
+        invoice = self._invoice(self.position)
+        self._apply_position(invoice)
+        invoice.action_post()
+        self.assertEqual(invoice.amount_tax, 0.0)
+        self.assertEqual(invoice.amount_total, 1200.0)
+        self.assertTrue(invoice.line_ids.tax_ids.vat_on_margin)
+        revenue = invoice.invoice_line_ids.account_id
+        self.assertEqual(revenue.code, "706500")
+        self.assertIn("Agences de voyages", invoice.taxes_legal_notes)
+        self.assertIn("242 nonies A", invoice.taxes_legal_notes)
+
+    def test_paying_a_margin_invoice_posts_nothing_on_vat_accounts(self):
+        """The margin tax is on payment so the invoice does not carry the
+        "Option to pay tax on debits" mention; paying it must not create VAT
+        entries (the margin VAT is declared by the monthly entry)."""
+        invoice = self._invoice(self.position)
+        self._apply_position(invoice)
+        invoice.action_post()
+        self.assertEqual(invoice.line_ids.tax_ids.tax_exigibility, "on_payment")
+        self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=invoice.ids
+        ).create({"payment_date": "2026-12-05"})._create_payments()
+        self.assertEqual(invoice.payment_state, "paid")
+        caba_lines = self.env["account.move.line"].search(
+            [
+                ("move_id.tax_cash_basis_origin_move_id", "=", invoice.id),
+                ("tax_line_id", "!=", False),
+                ("balance", "!=", 0),
+            ]
+        )
+        self.assertFalse(caba_lines)
+
+    def test_ubl_export_declares_category_e_with_the_legal_mention(self):
+        invoice = self._invoice(self.position)
+        self._apply_position(invoice)
+        invoice.action_post()
+        xml, errors = self.env["account.edi.xml.ubl_bis3"]._export_invoice(invoice)
+        self.assertFalse(errors, errors)
+        root = etree.fromstring(xml)
+        category = root.xpath(
+            "/*/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory", namespaces=NS
+        )
+        self.assertEqual(len(category), 1)
+        category = category[0]
+        self.assertEqual(category.findtext("cbc:ID", namespaces=NS), "E")
+        self.assertEqual(
+            category.findtext("cbc:TaxExemptionReasonCode", namespaces=NS),
+            "VATEX-EU-D",
+        )
+        reason = category.findtext("cbc:TaxExemptionReason", namespaces=NS)
+        self.assertIn("Agences de voyages", reason)
+        self.assertNotIn("second hand", reason)
+        self.assertEqual(
+            root.xpath("/*/cac:TaxTotal/cbc:TaxAmount", namespaces=NS)[0].text,
+            "0.00",
+        )
+
+    def test_ubl_export_without_the_margin_tax_is_untouched(self):
+        """The override must leave the standard 0% tax of the chart alone."""
+        exempt = self.env.ref(f"account.{self.company.id}_tva_sale_service_0")
+        self.assertFalse(exempt.vat_on_margin)
+        res = self.env["account.edi.common"]._get_tax_unece_codes(
+            self.partner, self.company.partner_id, exempt
+        )
+        self.assertNotIn("Agences", res.get("tax_exemption_reason") or "")
+
+    def test_purchase_with_position_is_not_deductible(self):
+        """The VAT of the provider is a cost: the expense account receives the
+        VAT-included amount and no deductible VAT line is written."""
+        bill = self.env["account.move"].create(
+            {
+                "move_type": "in_invoice",
+                "partner_id": self.partner.id,
+                "invoice_date": "2026-12-02",
+                "fiscal_position_id": self.position.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Hôtel",
+                            "quantity": 1,
+                            "price_unit": 1000.0,
+                            "account_id": self.env.ref(
+                                f"account.{self.company.id}_pcg_604"
+                            ).id,
+                            "tax_ids": [
+                                Command.set(
+                                    self.env.ref(
+                                        f"account.{self.company.id}_tva_acq_encaissement"
+                                    ).ids
+                                )
+                            ],
+                        }
+                    )
+                ],
+            }
+        )
+        self._apply_position(bill)
+        bill.action_post()
+        self.assertEqual(bill.amount_total, 1200.0)
+        expense = bill.line_ids.filtered(lambda line: line.account_id.code == "604500")
+        self.assertEqual(sum(expense.mapped("debit")), 1200.0)
+        self.assertFalse(
+            bill.line_ids.filtered(lambda line: line.account_id.code.startswith("4456"))
+        )
+        self.assertTrue(bill.line_ids.tax_ids.vat_on_margin)
+
+    def test_margin_od_tax_feeds_box_08(self):
+        tax = self.company.vat_margin_tax_id
+        self.assertEqual(tax.amount, 20.0)
+        self.assertEqual(tax.tax_exigibility, "on_invoice")
+        tax_line = tax.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        )
+        self.assertEqual(tax_line.account_id.code, "445715")
+        self.assertEqual(tax_line.tag_ids.mapped("name"), ["+08_taxe"])
+        base_line = tax.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "base"
+        )
+        self.assertEqual(sorted(base_line.tag_ids.mapped("name")), ["+08_base", "+A1"])
+        refund_tax = tax.refund_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == "tax"
+        )
+        self.assertEqual(refund_tax.tag_ids.mapped("name"), ["-08_taxe"])
+
+    def test_company_settings_are_filled(self):
+        company = self.company
+        self.assertEqual(company.vat_margin_ttc_account_id.code, "706500")
+        self.assertEqual(company.vat_margin_ht_account_id.code, "706510")
+        self.assertEqual(company.vat_margin_journal_id.type, "general")
+        self.assertEqual(company.vat_margin_tax_id.company_id, company)
+
+    def test_existing_company_keeps_an_account_that_already_exists(self):
+        """The hook for companies installed before the module reuses an account
+        with the same code and does not overwrite what the user wrote in it."""
+        account = self.env.ref(f"account.{self.company.id}_vat_margin_706500")
+        account.name = "Mon compte voyages"
+        self.env["ir.model.data"].search(
+            [("model", "=", "account.account"), ("res_id", "=", account.id)]
+        ).unlink()
+        Template = self.env["account.chart.template"].with_company(self.company)
+        data = Template._vat_margin_existing_company_data(self.company)
+        self.assertEqual(data["account.account"], {})
+        self.assertEqual(data["account.tax"], {}, "existing taxes are not rebuilt")
+        Template._load_data(data)
+        self.assertEqual(
+            Template.ref("vat_margin_706500"),
+            account,
+        )
+        self.assertEqual(account.name, "Mon compte voyages")
+        self.assertEqual(
+            self.env["account.account"].search_count(
+                [("company_ids", "=", self.company.id), ("code", "=", "706500")]
+            ),
+            1,
+        )
+
+    def test_each_company_gets_its_own_data(self):
+        other = self.other_company
+        for company in (self.company, other):
+            taxes = self.env["account.tax"].search(
+                [
+                    ("vat_on_margin", "=", True),
+                    ("type_tax_use", "=", "sale"),
+                    ("company_id", "=", company.id),
+                ]
+            )
+            self.assertEqual(len(taxes), 1, company.name)
+            self.assertEqual(company.vat_margin_tax_id.company_id, company)
+            self.assertEqual(company.vat_margin_ttc_account_id.company_ids, company)
