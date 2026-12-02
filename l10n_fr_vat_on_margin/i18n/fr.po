@@ -331,6 +331,7 @@ msgid "Line Count"
 msgstr "Nombre de lignes"
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_list
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
 msgid "Margin"
 msgstr "Marge"
@@ -641,8 +642,16 @@ msgstr ""
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_product__vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_template__vat_on_margin
-msgid "The product is sold under the margin scheme."
-msgstr "L'article est vendu sous le régime de la marge."
+msgid ""
+"The product is a travel service sold under the margin scheme. On a document "
+"with a margin scheme fiscal position, it is booked on the margin accounts "
+"whatever its own accounts are. The product category can carry the same "
+"setting."
+msgstr ""
+"L'article est un service de voyage vendu sous le régime de la marge. Sur un "
+"document dont la position fiscale est celle du régime de la marge, il est "
+"comptabilisé sur les comptes de la marge, quels que soient ses propres "
+"comptes. La catégorie d'article peut porter le même réglage."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_product_category__vat_on_margin
@@ -666,8 +675,6 @@ msgid "There is already a VAT on margin period for %(month)s."
 msgstr "Il existe déjà une période de TVA sur marge pour %(month)s."
 
 #. module: l10n_fr_vat_on_margin
-#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_list
-#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_list
 msgid "Total"
 msgstr "Total"

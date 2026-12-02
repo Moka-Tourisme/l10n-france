@@ -1,6 +1,8 @@
 # Copyright 2026 Moka Tourisme (https://www.mokatourisme.fr)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import new_test_user, tagged
@@ -125,6 +127,24 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
         self.assertEqual(period.amount_paid, 1000.0)
         self.assertEqual(period.base_ttc, 200.0)
         self._assert_od(period, 200.0, 166.67, 33.33)
+
+    def test_detail_total_reads_as_the_margin(self):
+        """Receipts and expenses must not be added up: the only summed column
+        of the detail lists is the signed one, and it totals the margin."""
+        invoice = self._trip("2026-12-02")
+        bill = self._providers("2026-12-03")
+        self._pay(invoice, "2026-12-10")
+        self._pay(bill, "2026-12-11")
+        period = self._period("2026-12-01", post=False)
+        self.assertEqual(sum(period.line_ids.mapped("amount_signed")), 200.0)
+        for xmlid, path in (
+            ("vat_margin_period_line_view_list", "//list"),
+            ("vat_margin_period_view_form", "//field[@name='line_ids']/list"),
+        ):
+            view = self.env.ref(f"l10n_fr_vat_on_margin.{xmlid}")
+            tree = etree.fromstring(view.arch.encode())
+            summed = [field.get("name") for field in tree.xpath(f"{path}//field[@sum]")]
+            self.assertEqual(summed, ["amount_signed"], xmlid)
 
     # Test 2
     def test_goods_on_the_same_invoice_are_left_out(self):

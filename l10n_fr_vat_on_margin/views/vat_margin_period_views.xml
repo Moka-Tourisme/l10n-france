@@ -15,10 +15,10 @@
                 <field name="move_id" />
                 <field name="payment_move_id" optional="show" />
                 <field name="direction" />
-                <field name="amount" optional="show" sum="Total" />
+                <field name="amount" optional="show" />
                 <field name="margin_ratio" widget="percentage" optional="show" />
-                <field name="amount_margin" sum="Total" />
-                <field name="amount_signed" sum="Total" optional="hide" />
+                <field name="amount_margin" optional="hide" />
+                <field name="amount_signed" sum="Margin" />
                 <field
                     name="company_id"
                     groups="base.group_multi_company"
@@ -244,7 +244,7 @@
                                     <field name="direction" />
                                     <field name="amount" />
                                     <field name="margin_ratio" widget="percentage" />
-                                    <field name="amount_margin" sum="Total" />
+                                    <field name="amount_signed" sum="Margin" />
                                     <field name="currency_id" column_invisible="True" />
                                 </list>
                             </field>
