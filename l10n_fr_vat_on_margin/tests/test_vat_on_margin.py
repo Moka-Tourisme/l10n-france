@@ -13,6 +13,9 @@ NS = {
     "cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
 }
 
+# The mention of the debit option, in English or in French.
+DEBIT_OPTION = r"pay tax on debits|d.après les débits"
+
 
 @tagged("post_install", "-at_install", "post_install_l10n")
 class TestVatOnMargin(AccountTestInvoicingCommon):
@@ -125,7 +128,8 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
         self.env["account.payment.register"].with_context(
             active_model="account.move", active_ids=invoice.ids
         ).create({"payment_date": "2026-12-05"})._create_payments()
-        self.assertEqual(invoice.payment_state, "paid")
+        # A database with Enterprise leaves a bank-paid invoice "in payment".
+        self.assertIn(invoice.payment_state, ("paid", "in_payment"))
         caba_lines = self.env["account.move.line"].search(
             [
                 ("move_id.tax_cash_basis_origin_move_id", "=", invoice.id),
@@ -134,6 +138,108 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
             ]
         )
         self.assertFalse(caba_lines)
+
+    def _product(self, **vals):
+        return self.env["product.template"].create(
+            {"name": "Séjour", "type": "service", **vals}
+        )
+
+    def test_flagged_product_is_booked_on_margin_accounts(self):
+        """The default category sits on the goods accounts (707000 / 607000):
+        the flag alone must lead the product to the margin accounts."""
+        product = self._product(vat_on_margin=True)
+        accounts = product.with_company(self.company).get_product_accounts(
+            fiscal_pos=self.position
+        )
+        self.assertEqual(accounts["income"].code, "706500")
+        self.assertEqual(accounts["expense"].code, "604500")
+
+    def test_category_flag_is_inherited_by_its_products(self):
+        parent = self.env["product.category"].create(
+            {"name": "Voyages", "vat_on_margin": True}
+        )
+        child = self.env["product.category"].create(
+            {"name": "Séjours", "parent_id": parent.id}
+        )
+        product = self._product(categ_id=child.id)
+        accounts = product.with_company(self.company).get_product_accounts(
+            fiscal_pos=self.position
+        )
+        self.assertEqual(accounts["income"].code, "706500")
+
+    def test_unflagged_product_and_other_positions_keep_their_accounts(self):
+        goodies = self._product(type="consu").with_company(self.company)
+        accounts = goodies.get_product_accounts(fiscal_pos=self.position)
+        self.assertEqual(accounts["income"].code, "707000")
+        self.assertEqual(accounts["expense"].code, "607000")
+        flagged = self._product(vat_on_margin=True).with_company(self.company)
+        plain = self.env["account.fiscal.position"].create({"name": "Autre"})
+        self.assertEqual(
+            flagged.get_product_accounts(fiscal_pos=plain)["income"].code, "707000"
+        )
+        self.assertEqual(flagged.get_product_accounts()["income"].code, "707000")
+
+    def test_invoice_line_of_a_flagged_product_lands_on_706500(self):
+        product = self._product(vat_on_margin=True).product_variant_id
+        invoice = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.partner.id,
+                "invoice_date": "2026-12-02",
+                "fiscal_position_id": self.position.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {"product_id": product.id, "quantity": 1, "price_unit": 500.0}
+                    )
+                ],
+            }
+        )
+        self.assertEqual(invoice.invoice_line_ids.account_id.code, "706500")
+
+    def _render_invoice(self, invoice):
+        html, _fmt = self.env["ir.actions.report"]._render_qweb_html(
+            "account.report_invoice_with_payments", invoice.ids
+        )
+        return html.decode()
+
+    def test_debit_option_mention_only_on_a_mixed_invoice(self):
+        """A full margin invoice prints the regime mention only; the option to
+        pay tax on debits belongs to the goods line at 20% of a mixed one."""
+        pure = self._invoice(self.position)
+        self._apply_position(pure)
+        pure.action_post()
+        html = self._render_invoice(pure)
+        self.assertIn("Agences de voyages", html)
+        self.assertNotRegex(html, DEBIT_OPTION)
+        mixed = self._invoice(self.position)
+        self._apply_position(mixed)
+        mixed.write(
+            {
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Sac de voyage",
+                            "quantity": 1,
+                            "price_unit": 20.0,
+                            "account_id": self.env.ref(
+                                f"account.{self.company.id}_pcg_707_account"
+                            ).id,
+                            "tax_ids": [
+                                Command.set(
+                                    self.env.ref(
+                                        f"account.{self.company.id}_tva_normale"
+                                    ).ids
+                                )
+                            ],
+                        }
+                    )
+                ]
+            }
+        )
+        mixed.action_post()
+        html = self._render_invoice(mixed)
+        self.assertIn("Agences de voyages", html)
+        self.assertRegex(html, DEBIT_OPTION)
 
     def test_ubl_export_declares_category_e_with_the_legal_mention(self):
         invoice = self._invoice(self.position)
