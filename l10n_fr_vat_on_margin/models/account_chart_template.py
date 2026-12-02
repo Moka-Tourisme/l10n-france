@@ -78,7 +78,12 @@ class AccountChartTemplate(models.AbstractModel):
                     else {}
                 ),
             }
-            for xmlid, (code, account_type, name, name_fr) in VAT_MARGIN_ACCOUNTS.items()
+            for xmlid, (
+                code,
+                account_type,
+                name,
+                name_fr,
+            ) in VAT_MARGIN_ACCOUNTS.items()
         }
 
     @template("fr", "account.tax.group")
@@ -248,9 +253,7 @@ class AccountChartTemplate(models.AbstractModel):
             "vat_margin_ht_account_id": Template.ref(
                 "vat_margin_706510", raise_if_not_found=False
             ),
-            "vat_margin_tax_id": Template.ref(
-                TAX_OD_XMLID, raise_if_not_found=False
-            ),
+            "vat_margin_tax_id": Template.ref(TAX_OD_XMLID, raise_if_not_found=False),
             "vat_margin_journal_id": self.env["account.journal"].search(
                 [("company_id", "=", company.id), ("type", "=", "general")],
                 order="sequence, id",

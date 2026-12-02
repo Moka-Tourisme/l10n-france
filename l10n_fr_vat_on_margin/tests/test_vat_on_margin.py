@@ -95,9 +95,11 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
         invoice.action_post()
         self.assertEqual(invoice.amount_tax, 20.0)
         self.assertFalse(invoice.line_ids.tax_ids.filtered("vat_on_margin"))
-        self.assertFalse(invoice.line_ids.account_id.filtered(
-            lambda a: a.code in ("706500", "706510", "445715")
-        ))
+        self.assertFalse(
+            invoice.line_ids.account_id.filtered(
+                lambda a: a.code in ("706500", "706510", "445715")
+            )
+        )
         self.assertFalse(invoice.taxes_legal_notes)
 
     def test_sale_with_position_has_no_vat_and_the_mention(self):
@@ -219,9 +221,7 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
         base_line = tax.invoice_repartition_line_ids.filtered(
             lambda r: r.repartition_type == "base"
         )
-        self.assertEqual(
-            sorted(base_line.tag_ids.mapped("name")), ["+08_base", "+A1"]
-        )
+        self.assertEqual(sorted(base_line.tag_ids.mapped("name")), ["+08_base", "+A1"])
         refund_tax = tax.refund_repartition_line_ids.filtered(
             lambda r: r.repartition_type == "tax"
         )
@@ -271,6 +271,4 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
             )
             self.assertEqual(len(taxes), 1, company.name)
             self.assertEqual(company.vat_margin_tax_id.company_id, company)
-            self.assertEqual(
-                company.vat_margin_ttc_account_id.company_ids, company
-            )
+            self.assertEqual(company.vat_margin_ttc_account_id.company_ids, company)

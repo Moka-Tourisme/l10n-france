@@ -1,5 +1,6 @@
 """Replay of the captures: customer invoice under the margin scheme (PDF and
 screen), fiscal position, taxes. Target read from the environment."""
+
 import os
 import re
 import subprocess
@@ -23,7 +24,19 @@ def pdf_to_png(page, move_id, prefix):
     pdf = os.path.join(OUT, f"{prefix}.pdf")
     open(pdf, "wb").write(resp.body())
     subprocess.run(
-        ["pdftoppm", "-png", "-r", "80", "-f", "1", "-l", "1", "-singlefile", pdf, os.path.join(OUT, prefix)],
+        [
+            "pdftoppm",
+            "-png",
+            "-r",
+            "80",
+            "-f",
+            "1",
+            "-l",
+            "1",
+            "-singlefile",
+            pdf,
+            os.path.join(OUT, prefix),
+        ],
         check=True,
     )
     os.remove(pdf)
@@ -46,24 +59,43 @@ with sync_playwright() as p:
 
     ids = {}
     for key, name in (("avant", AVANT), ("apres", APRES)):
-        found = rpc("account.move", "search_read", [[["name", "=", name], ["partner_id.name", "=", "Famille Dupont"]]], {"fields": ["id", "amount_tax", "taxes_legal_notes"]})
+        found = rpc(
+            "account.move",
+            "search_read",
+            [[["name", "=", name], ["partner_id.name", "=", "Famille Dupont"]]],
+            {"fields": ["id", "amount_tax", "taxes_legal_notes"]},
+        )
         assert found, name
         ids[key] = found[0]
     # Evidence before the captures: tax and mention really differ.
-    assert ids["avant"]["amount_tax"] == 240.0 and not ids["avant"]["taxes_legal_notes"], ids
-    assert ids["apres"]["amount_tax"] == 0.0 and "Agences de voyages" in ids["apres"]["taxes_legal_notes"], ids
+    assert (
+        ids["avant"]["amount_tax"] == 240.0 and not ids["avant"]["taxes_legal_notes"]
+    ), ids
+    assert (
+        ids["apres"]["amount_tax"] == 0.0
+        and "Agences de voyages" in ids["apres"]["taxes_legal_notes"]
+    ), ids
 
     pdf_to_png(page, ids["avant"]["id"], "facture-pdf-avant")
     pdf_to_png(page, ids["apres"]["id"], "facture-pdf-apres")
 
-    page.goto(f"{URL}/odoo/action-account.action_move_out_invoice_type/{ids['apres']['id']}")
+    page.goto(
+        f"{URL}/odoo/action-account.action_move_out_invoice_type/{ids['apres']['id']}"
+    )
     page.wait_for_selector(".o_form_view", timeout=30000)
     page.wait_for_timeout(1500)
     page.screenshot(path=os.path.join(OUT, "facture-ecran-apres.png"))
 
-    pos = rpc("account.fiscal.position", "search_read", [[["vat_on_margin", "=", True]]], {"fields": ["id"], "limit": 1})
+    pos = rpc(
+        "account.fiscal.position",
+        "search_read",
+        [[["vat_on_margin", "=", True]]],
+        {"fields": ["id"], "limit": 1},
+    )
     assert pos
-    page.goto(f"{URL}/odoo/action-account.action_account_fiscal_position_form/{pos[0]['id']}")
+    page.goto(
+        f"{URL}/odoo/action-account.action_account_fiscal_position_form/{pos[0]['id']}"
+    )
     page.wait_for_selector(".o_form_view", timeout=30000)
     page.wait_for_timeout(1500)
     page.screenshot(path=os.path.join(OUT, "position-fiscale-apres.png"))
