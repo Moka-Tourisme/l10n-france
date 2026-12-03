@@ -27,6 +27,10 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
     def _ref(self, xmlid):
         return self.env.ref(f"account.{self.company.id}_{xmlid}")
 
+    def _use_english(self):
+        """Compare the carry message in English, whatever the database language."""
+        self.env = self.env(context=dict(self.env.context, lang="en_US"))
+
     def _move(self, move_type, lines, date, partner=None):
         """lines: list of (label, price excluding VAT, tax xmlid, account xmlid)."""
         move = self.env["account.move"].create(
@@ -313,6 +317,7 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
 
     # Test 17
     def test_negative_month_says_what_happens(self):
+        self._use_english()
         bill = self._providers("2026-11-20")
         self._pay(bill, "2026-11-25")
         november = self._period("2026-11-01")
@@ -327,6 +332,7 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
 
     # Test 18
     def test_excess_is_shown_at_the_end_of_the_fiscal_year(self):
+        self._use_english()
         bill = self._providers("2026-12-20")
         self._pay(bill, "2026-12-22")
         december = self._period("2026-12-01")
