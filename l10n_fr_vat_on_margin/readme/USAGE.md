@@ -25,11 +25,18 @@
    period. When it is positive, *Post* writes on the last day of the month
    the entry: debit 706500 (margin VAT included), credit 706510 (margin VAT
    excluded, tagged box 08 base) and credit 445715 (VAT, tagged box 08 tax).
-   When it is zero or negative, no entry is written and the amount is carried
-   over to the next month.
+   When it is zero or negative, no entry is written: a message on the period
+   says so, and the amount is carried over to the next period, without time
+   limit and from one fiscal year to the next. On the last period of a fiscal
+   year the message gives the excess still to be offset. A period cannot be
+   computed while the previous one is still in draft.
 7. *Cancel* on a posted period reverses its entry and puts it back in draft.
    Months are posted in order, and a month cannot be cancelled once the next
    one is posted.
+
+*Print* on a period gives the statement of the declaration (receipts,
+expenses, carry-overs in and out, detail by file), to be kept as a supporting
+document.
 
 The *Payments* button opens the detail, grouped by sales order (travel file),
 with a pivot view and the standard export. The sales order is read on the

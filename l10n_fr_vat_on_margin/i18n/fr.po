@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:38+0000\n"
+"POT-Creation-Date: 2026-12-03 14:27+0000\n"
 "PO-Revision-Date: 2026-12-02 19:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -37,9 +37,29 @@ msgstr ""
 "comptabilisée. Annulez d'abord les périodes suivantes."
 
 #. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"%(previous)s is still in draft: post it before computing %(period)s, "
+"otherwise its payments would be counted twice."
+msgstr ""
+"%(previous)s est encore en brouillon : comptabilisez-la avant de calculer "
+"%(period)s, sinon ses paiements seraient comptés deux fois."
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.actions.report,print_report_name:l10n_fr_vat_on_margin.action_report_vat_margin_period
+msgid "'VAT on margin - %s' % object.name"
+msgstr "'TVA sur marge - %s' % object.name"
+
+#. module: l10n_fr_vat_on_margin
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
 msgid "<span class=\"o_stat_text\">Journal Entry</span>"
 msgstr "<span class=\"o_stat_text\">Écriture comptable</span>"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
+msgid "<span>VAT on margin # </span>"
+msgstr "<span>TVA sur marge n° </span>"
 
 #. module: l10n_fr_vat_on_margin
 #. odoo-python
@@ -73,6 +93,11 @@ msgid "Action Needed"
 msgstr "Action nécessaire"
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
+msgid "Amount"
+msgstr "Montant"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period_line__amount
 msgid "Amount of the reconciliation; negative for a refund."
 msgstr "Montant du lettrage ; négatif pour un avoir."
@@ -93,12 +118,19 @@ msgid "Cancelled"
 msgstr "Annulée"
 
 #. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__carry_message
+msgid "Carry Message"
+msgstr "Message de report"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__carry_in
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Carry-over In"
 msgstr "Report entrant"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__carry_out
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Carry-over Out"
 msgstr "Report sortant"
 
@@ -168,6 +200,11 @@ msgstr ""
 "marge ; les remboursements sont déduits."
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
+msgid "Date"
+msgstr "Date"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.ui.menu,name:l10n_fr_vat_on_margin.menu_vat_margin_declarations
 msgid "Declarations"
 msgstr "Déclarations"
@@ -184,6 +221,11 @@ msgid "Detail"
 msgstr "Détail"
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
+msgid "Detail by file"
+msgstr "Détail par dossier"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__direction
 msgid "Direction"
 msgstr "Sens"
@@ -196,6 +238,7 @@ msgstr "Nom d'affichage"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__move_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Document"
 msgstr "Pièce"
 
@@ -233,9 +276,15 @@ msgstr "Dépense"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__amount_paid
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
 msgid "Expenses"
 msgstr "Dépenses"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.model.fields,help:l10n_fr_vat_on_margin.field_vat_margin_period__carry_message
+msgid "Explains why no journal entry is created and what is carried over."
+msgstr "Explique pourquoi aucune écriture n'est créée et ce qui est reporté."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_account_fiscal_position
@@ -304,6 +353,7 @@ msgstr "Est un abonné"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__move_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Journal Entry"
 msgstr "Écriture comptable"
 
@@ -331,6 +381,7 @@ msgid "Line Count"
 msgstr "Nombre de lignes"
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_list
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
 msgid "Margin"
@@ -338,11 +389,13 @@ msgstr "Marge"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__base_ht
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Margin (VAT excl.)"
 msgstr "Marge HT"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__base_ttc
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Margin (VAT incl.)"
 msgstr "Marge TTC"
 
@@ -365,6 +418,7 @@ msgstr "Compte de ventes sur marge (TTC)"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__margin_ratio
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 msgid "Margin Share"
 msgstr "Part au régime"
 
@@ -420,6 +474,34 @@ msgid "Negative margin brought forward to the next period."
 msgstr "Marge négative reportée sur la période suivante."
 
 #. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"Negative margin: no VAT is due and no journal entry is created. %(amount)s "
+"are carried over to the next period."
+msgstr ""
+"Marge négative : aucune TVA n'est due et aucune écriture n'est créée. "
+"%(amount)s sont reportés sur la période suivante."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid ""
+"Negative margin: no VAT is due and no journal entry is created. End of the "
+"fiscal year: %(amount)s remain to be offset against the margin of the next "
+"periods."
+msgstr ""
+"Marge négative : aucune TVA n'est due et aucune écriture n'est créée. Fin "
+"d'exercice : %(amount)s restent à imputer sur la marge des périodes "
+"suivantes."
+
+#. module: l10n_fr_vat_on_margin
+#. odoo-python
+#: code:addons/l10n_fr_vat_on_margin/models/vat_margin_period.py:0
+msgid "No travel file"
+msgstr "Sans dossier"
+
+#. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Nombre d'actions"
@@ -458,6 +540,7 @@ msgstr "Part de la pièce soumise au régime de la marge."
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__partner_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
 msgid "Partner"
 msgstr "Partenaire"
@@ -484,6 +567,7 @@ msgstr "Paiements"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period_line__period_id
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_view_search
@@ -523,6 +607,7 @@ msgstr "Encaissement"
 
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__amount_received
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
 msgid "Receipts"
 msgstr "Encaissements"
@@ -597,6 +682,11 @@ msgstr "Date de début"
 #. module: l10n_fr_vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__state
 msgid "State"
+msgstr "Statut"
+
+#. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
+msgid "Status"
 msgstr "Statut"
 
 #. module: l10n_fr_vat_on_margin
@@ -689,6 +779,7 @@ msgstr ""
 "la commande fournisseur."
 
 #. module: l10n_fr_vat_on_margin
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.vat_margin_period_line_view_search
 msgid "Type"
 msgstr "Type"
@@ -702,6 +793,7 @@ msgstr "Type"
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_product_template__vat_on_margin
 #: model:ir.model.fields,field_description:l10n_fr_vat_on_margin.field_vat_margin_period__tax_amount
 #: model:ir.ui.menu,name:l10n_fr_vat_on_margin.menu_vat_margin_period
+#: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.report_vat_margin_period_document
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:l10n_fr_vat_on_margin.view_account_tax_search
 msgid "VAT on Margin"
@@ -721,6 +813,11 @@ msgstr "Période de TVA sur marge"
 #: model:ir.model,name:l10n_fr_vat_on_margin.model_vat_margin_period_line
 msgid "VAT on Margin Period Detail"
 msgstr "Détail d'une période de TVA sur marge"
+
+#. module: l10n_fr_vat_on_margin
+#: model:ir.actions.report,name:l10n_fr_vat_on_margin.action_report_vat_margin_period
+msgid "VAT on Margin Statement"
+msgstr "Relevé de TVA sur marge"
 
 #. module: l10n_fr_vat_on_margin
 #. odoo-python
