@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import date_utils, float_compare
+from odoo.tools.misc import format_amount
 
 
 class VatMarginPeriod(models.Model):
@@ -103,6 +104,10 @@ class VatMarginPeriod(models.Model):
         copy=False,
         check_company=True,
     )
+    carry_message = fields.Char(
+        compute="_compute_carry_message",
+        help="Explains why no journal entry is created and what is carried over.",
+    )
 
     @api.model
     def _default_date_from(self):
@@ -172,6 +177,51 @@ class VatMarginPeriod(models.Model):
                     "carry_out": carry_out,
                 }
             )
+
+    def _is_fiscal_year_end(self):
+        self.ensure_one()
+        return (
+            self.company_id.compute_fiscalyear_dates(self.date_from)["date_to"]
+            == self.date_to
+        )
+
+    def _get_carry_message(self):
+        """Information shown when the margin of the period is not positive:
+        no VAT is due, no entry is written, the excess is carried over."""
+        self.ensure_one()
+        if not self.line_ids and not self.carry_in:
+            return False
+        currency = self.company_id.currency_id
+        if currency.compare_amounts(self.carry_out, 0.0) <= 0:
+            return False
+        amount = format_amount(self.env, self.carry_out, currency)
+        if self._is_fiscal_year_end():
+            return _(
+                "Negative margin: no VAT is due and no journal entry is created. "
+                "End of the fiscal year: %(amount)s remain to be offset against "
+                "the margin of the next periods.",
+                amount=amount,
+            )
+        return _(
+            "Negative margin: no VAT is due and no journal entry is created. "
+            "%(amount)s are carried over to the next period.",
+            amount=amount,
+        )
+
+    @api.depends("line_ids", "carry_in", "carry_out", "date_from")
+    def _compute_carry_message(self):
+        for period in self:
+            period.carry_message = period.date_from and period._get_carry_message()
+
+    def _get_report_groups(self):
+        """Detail lines grouped by travel file, for the printed statement:
+        list of (file name, lines, margin of the file)."""
+        self.ensure_one()
+        groups = self.line_ids.grouped("sale_order_name")
+        return [
+            (name or _("No travel file"), lines, sum(lines.mapped("amount_signed")))
+            for name, lines in sorted(groups.items(), key=lambda g: g[0] or "")
+        ]
 
     # ------------------------------------------------------------------
     # Constraints
@@ -399,9 +449,9 @@ class VatMarginPeriod(models.Model):
             "counterpart_line_id": counterpart_line.id,
             "move_id": move.id,
             "payment_move_id": counterpart_line.move_id.id,
-            "direction": "in"
-            if move.is_sale_document(include_receipts=True)
-            else "out",
+            "direction": (
+                "in" if move.is_sale_document(include_receipts=True) else "out"
+            ),
             "partner_id": move.commercial_partner_id.id,
             "sale_order_name": self._get_sale_order_name(move),
             "payment_date": counterpart_line.date,
@@ -414,8 +464,18 @@ class VatMarginPeriod(models.Model):
         for period in self:
             if period.state != "draft":
                 raise UserError(_("Only a draft period can be computed."))
-            period.line_ids.unlink()
             previous = period._get_previous_periods()[:1]
+            if previous.state == "draft":
+                raise UserError(
+                    _(
+                        "%(previous)s is still in draft: post it before "
+                        "computing %(period)s, otherwise its payments would be "
+                        "counted twice.",
+                        previous=previous.name,
+                        period=period.name,
+                    )
+                )
+            period.line_ids.unlink()
             vals = {"line_ids": [Command.create(v) for v in period._get_line_values()]}
             if previous:
                 vals["carry_in"] = previous.carry_out
@@ -534,6 +594,8 @@ class VatMarginPeriod(models.Model):
                 move = self.env["account.move"].create(period._prepare_move_values())
                 move.action_post()
                 period.move_id = move
+            elif period.carry_message:
+                period.message_post(body=period.carry_message)
         return True
 
     def action_cancel(self):
