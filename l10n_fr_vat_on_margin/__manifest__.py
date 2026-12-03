@@ -22,6 +22,8 @@
         "views/product_views.xml",
         "views/res_config_settings_views.xml",
         "views/vat_margin_period_views.xml",
+        "report/vat_margin_period_report.xml",
+        "report/vat_margin_period_templates.xml",
     ],
     "post_init_hook": "post_init_hook",
     "installable": True,

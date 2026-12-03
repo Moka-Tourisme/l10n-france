@@ -4,8 +4,9 @@
 from lxml import etree
 
 from odoo import Command
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
+from odoo.tools.misc import format_amount
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -228,10 +229,13 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
         november = self._period("2026-11-01", post=False)
         with self.assertRaises(ValidationError):
             self._period("2026-11-01", post=False)
-        december = self._period("2026-12-01", post=False)
-        with self.assertRaises(ValidationError):
+        december = self.env["vat.margin.period"].create(
+            {"company_id": self.company.id, "date_from": "2026-12-01"}
+        )
+        with self.assertRaises(UserError):
             december.action_post()
         november.action_post()
+        december.action_compute()
         december.action_post()
         with self.assertRaises(ValidationError):
             november.action_cancel()
@@ -279,3 +283,73 @@ class TestVatMarginPeriod(AccountTestInvoicingCommon):
             with self.assertRaises(AccessError):
                 period.with_user(user).action_post()
         self.assertEqual(period.state, "draft")
+
+    # Test 15
+    def test_month_is_refused_while_the_previous_one_is_draft(self):
+        """A draft month does not retain its payments: the next month would
+        count them again (and the VAT of a positive month be paid twice)."""
+        invoice = self._trip("2026-11-28")
+        self._pay(invoice, "2026-11-30")
+        november = self._period("2026-11-01", post=False)
+        self.assertEqual(november.amount_received, 1200.0)
+        december = self.env["vat.margin.period"].create(
+            {"company_id": self.company.id, "date_from": "2026-12-01"}
+        )
+        with self.assertRaises(UserError):
+            december.action_compute()
+        with self.assertRaises(UserError):
+            december.action_post()
+        november.action_post()
+        december.action_compute()
+        self.assertEqual(december.amount_received, 0.0)
+        self.assertEqual(december.carry_in, 0.0)
+
+    # Test 16
+    def test_cancelled_month_does_not_block_the_next_one(self):
+        november = self._period("2026-11-01", post=False)
+        november.action_cancel()
+        december = self._period("2026-12-01", post=False)
+        self.assertEqual(december.state, "draft")
+
+    # Test 17
+    def test_negative_month_says_what_happens(self):
+        bill = self._providers("2026-11-20")
+        self._pay(bill, "2026-11-25")
+        november = self._period("2026-11-01")
+        self.assertFalse(november.move_id)
+        self.assertIn("no journal entry", november.carry_message)
+        self.assertIn(
+            format_amount(self.env, 1000.0, self.company.currency_id),
+            november.carry_message,
+        )
+        self.assertIn("next period", november.carry_message)
+        self.assertIn("no journal entry", str(november.message_ids[0].body))
+
+    # Test 18
+    def test_excess_is_shown_at_the_end_of_the_fiscal_year(self):
+        bill = self._providers("2026-12-20")
+        self._pay(bill, "2026-12-22")
+        december = self._period("2026-12-01")
+        self.assertIn("End of the fiscal year", december.carry_message)
+        # The excess goes on across the year end, without limit.
+        january = self._period("2027-01-01", post=False)
+        self.assertEqual(january.carry_in, 1000.0)
+
+    # Test 19
+    def test_statement_is_printable_for_each_period(self):
+        invoice = self._trip("2026-12-02")
+        self._pay(invoice, "2026-12-10")
+        period = self._period("2026-12-01")
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html(
+                "l10n_fr_vat_on_margin.report_vat_margin_period", period.ids
+            )[0]
+            .decode()
+        )
+        self.assertIn("TVAM/2026/12", html)
+        self.assertIn("Famille Dupont", html)
+        pdf = self.env["ir.actions.report"]._render_qweb_pdf(
+            "l10n_fr_vat_on_margin.report_vat_margin_period", period.ids
+        )[0]
+        self.assertTrue(pdf)

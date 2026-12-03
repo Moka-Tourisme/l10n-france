@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Moka Tourisme (https://www.mokatourisme.fr)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <template id="report_vat_margin_period_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.env.user.lang)" />
+            <div class="page">
+                <t t-set="layout_document_title">
+                    <span>VAT on margin # </span>
+                    <span t-field="o.name" />
+                </t>
+                <div class="row mb-4" id="informations">
+                    <div class="col">
+                        <div class="fw-bold">Period</div>
+                        <div>
+                            <span t-field="o.date_from" /> -
+                            <span t-field="o.date_to" />
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="fw-bold">Status</div>
+                        <div t-field="o.state" />
+                    </div>
+                    <div class="col" t-if="o.move_id">
+                        <div class="fw-bold">Journal Entry</div>
+                        <div t-field="o.move_id.name" />
+                    </div>
+                </div>
+
+                <table
+                    class="table table-sm o_main_table table-borderless"
+                    name="vat_margin_summary"
+                >
+                    <tbody>
+                        <tr>
+                            <td>Receipts</td>
+                            <td class="text-end">
+                                <span t-field="o.amount_received" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Expenses</td>
+                            <td class="text-end">
+                                <span t-field="o.amount_paid" />
+                            </td>
+                        </tr>
+                        <tr t-if="o.carry_in">
+                            <td>Carry-over In</td>
+                            <td class="text-end">
+                                <span t-field="o.carry_in" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Margin (VAT incl.)</td>
+                            <td class="text-end">
+                                <strong t-field="o.base_ttc" />
+                            </td>
+                        </tr>
+                        <tr t-if="o.tax_amount">
+                            <td>Margin (VAT excl.)</td>
+                            <td class="text-end">
+                                <span t-field="o.base_ht" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">VAT on Margin</td>
+                            <td class="text-end">
+                                <strong t-field="o.tax_amount" />
+                            </td>
+                        </tr>
+                        <tr t-if="o.carry_out">
+                            <td class="fw-bold">Carry-over Out</td>
+                            <td class="text-end">
+                                <strong t-field="o.carry_out" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="o.carry_message" t-out="o.carry_message" />
+
+                <h3 class="mt-4">Detail by file</h3>
+                <table class="table table-sm o_main_table table-borderless">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Date</th>
+                            <th class="text-start">Document</th>
+                            <th class="text-start">Partner</th>
+                            <th class="text-start">Type</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Margin Share</th>
+                            <th class="text-end">Margin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t
+                            t-foreach="o._get_report_groups()"
+                            t-as="group"
+                        >
+                            <tr class="fw-bold o_line_section">
+                                <td colspan="6"><span t-out="group[0]" /></td>
+                                <td class="text-end">
+                                    <span
+                                        t-out="group[2]"
+                                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'
+                                    />
+                                </td>
+                            </tr>
+                            <tr t-foreach="group[1]" t-as="line">
+                                <td><span t-field="line.payment_date" /></td>
+                                <td><span t-field="line.move_id.name" /></td>
+                                <td><span t-field="line.partner_id" /></td>
+                                <td><span t-field="line.direction" /></td>
+                                <td class="text-end">
+                                    <span t-field="line.amount" />
+                                </td>
+                                <td class="text-end">
+                                    <span
+                                        t-out="round(line.margin_ratio * 100)"
+                                    /> %
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.amount_signed" />
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_vat_margin_period">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t
+                    t-call="l10n_fr_vat_on_margin.report_vat_margin_period_document"
+                />
+            </t>
+        </t>
+    </template>
+</odoo>
