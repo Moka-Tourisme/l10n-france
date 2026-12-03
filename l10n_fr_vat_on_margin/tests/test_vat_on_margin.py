@@ -378,3 +378,92 @@ class TestVatOnMargin(AccountTestInvoicingCommon):
             self.assertEqual(len(taxes), 1, company.name)
             self.assertEqual(company.vat_margin_tax_id.company_id, company)
             self.assertEqual(company.vat_margin_ttc_account_id.company_ids, company)
+
+    def _import_vendor_bill(self, rate):
+        """Import a UBL vendor bill of an ordinary supplier at the given rate."""
+        if not self.env["res.partner"].search([("vat", "=", "FR40303265045")]):
+            self.env["res.partner"].create(
+                {
+                    "name": "Papeterie du Port",
+                    "vat": "FR40303265045",
+                    "country_id": self.env.ref("base.fr").id,
+                }
+            )
+        xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+    xmlns:cac="{NS["cac"]}" xmlns:cbc="{NS["cbc"]}">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
+  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+  <cbc:ID>FA-{rate}</cbc:ID>
+  <cbc:IssueDate>2026-12-01</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party>
+    <cac:PartyName><cbc:Name>Papeterie du Port</cbc:Name></cac:PartyName>
+    <cac:PartyTaxScheme>
+      <cbc:CompanyID>FR40303265045</cbc:CompanyID>
+      <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+    </cac:PartyTaxScheme>
+    <cac:PartyLegalEntity>
+      <cbc:RegistrationName>Papeterie du Port</cbc:RegistrationName>
+    </cac:PartyLegalEntity>
+  </cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party>
+    <cac:PartyLegalEntity>
+      <cbc:RegistrationName>{self.company.name}</cbc:RegistrationName>
+    </cac:PartyLegalEntity>
+  </cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="EUR">{rate}</cbc:TaxAmount>
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="EUR">100.00</cbc:TaxableAmount>
+      <cbc:TaxAmount currencyID="EUR">{rate}</cbc:TaxAmount>
+      <cac:TaxCategory>
+        <cbc:ID>S</cbc:ID>
+        <cbc:Percent>{rate}</cbc:Percent>
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:TaxCategory>
+    </cac:TaxSubtotal>
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="EUR">100.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount>
+    <cac:Item>
+      <cbc:Name>Ramettes de papier</cbc:Name>
+      <cac:ClassifiedTaxCategory>
+        <cbc:ID>S</cbc:ID>
+        <cbc:Percent>{rate}</cbc:Percent>
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:ClassifiedTaxCategory>
+    </cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>"""
+        attachment = self.env["ir.attachment"].create(
+            {"name": "bill.xml", "raw": xml.encode(), "mimetype": "application/xml"}
+        )
+        return (
+            self.company_data["default_journal_purchase"]
+            .with_context(default_move_type="in_invoice")
+            ._create_document_from_attachment(attachment.ids)
+        )
+
+    def test_imported_vendor_bill_keeps_deductible_vat(self):
+        """An imported bill outside the margin scheme never gets one of its
+        non-deductible taxes: they used to come first in the tax search."""
+        for rate in (20, 10, 5.5):
+            bill = self._import_vendor_bill(rate)
+            taxes = bill.invoice_line_ids.tax_ids
+            self.assertEqual(taxes.mapped("amount"), [rate])
+            self.assertFalse(taxes.vat_on_margin, taxes.name)
+
+    def test_margin_position_still_maps_to_non_deductible_vat(self):
+        """The order of the taxes does not change what the position maps."""
+        tax = self.env.ref(f"account.{self.company.id}_tva_acq_encaissement")
+        mapped = self.position.map_tax(tax)
+        self.assertTrue(mapped.vat_on_margin)
+        self.assertEqual(mapped.amount, 20)
