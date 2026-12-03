@@ -5,7 +5,7 @@
     "name": "France - VAT on Margin (Travel Agencies)",
     "summary": "Margin scheme for French travel agencies: taxes, accounts, "
     "fiscal position and electronic invoicing legal mention",
-    "version": "18.0.2.2.0",
+    "version": "18.0.2.3.0",
     "category": "Accounting/Localizations",
     "author": "Moka Tourisme,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-france",

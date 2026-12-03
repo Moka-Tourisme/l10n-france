@@ -106,6 +106,14 @@ holds the journal of the monthly entry, the two income accounts and the
 tax. They are filled with the data above, and never overwritten once
 chosen.
 
+**Products**: on the *Accounting* tab of a product (or on its category,
+which its products inherit), tick *VAT on Margin* for a travel service.
+On a document that carries the margin scheme fiscal position, such a
+product is booked on 706500 when sold and 604500 when bought, whatever
+the accounts of its category are (a default category is on the goods
+accounts 707000 and 607000). Products that are not ticked, goodies for
+instance, keep their accounts and their normal VAT.
+
 Usage
 =====
 

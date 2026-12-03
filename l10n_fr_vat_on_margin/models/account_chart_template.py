@@ -59,6 +59,11 @@ TAX_SALE_XMLID = "vat_margin_tax_sale_0"
 TAX_GROUP_XMLID = "vat_margin_tax_group"
 FISCAL_POSITION_XMLID = "vat_margin_fiscal_position"
 
+# The taxes of the margin scheme come after those of the French chart (9 to 11):
+# the import of an electronic invoice takes the first tax of the right rate, and
+# an ordinary vendor bill must not get a non-deductible one.
+VAT_MARGIN_TAX_SEQUENCE = 50
+
 
 class AccountChartTemplate(models.AbstractModel):
     _inherit = "account.chart.template"
@@ -195,6 +200,8 @@ class AccountChartTemplate(models.AbstractModel):
                 "tax_group_id": group,
                 "vat_on_margin": True,
             }
+        for values in data.values():
+            values["sequence"] = VAT_MARGIN_TAX_SEQUENCE
         return data
 
     @template("fr", "account.fiscal.position")
