@@ -36,6 +36,13 @@ found while checking the files against the official rules.
   45.00 incl. VAT 20% was declared 31.25 excl. VAT instead of 37.50. The VAT
   declared is now the VAT booked, to the cent.
 - **POS refunds** are deducted from the declaration instead of added to it.
+- **POS payments** (VAT on payment): the amount of a payment of a POS session
+  is the money really collected, by rate, with the refunds deducted. Odoo
+  divided it by the sum of the debits of the closing entry, which a refund
+  inflates: 120.00 collected after a refund of 45.00 was declared 87.27. Only
+  the VAT-on-payment sales are reported, and a payment is spread over the rates
+  of the session in proportion to their amounts (exact when the session is
+  fully paid).
 - **Payment of a credit note**: the money given back is deducted from the
   payments report instead of added.
 - **Factur-X credit note**: the invoice it corrects is cited (BR-FR-CO-05).
