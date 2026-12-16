@@ -114,7 +114,11 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
 
     @api.model
     def _get_payments_summary(self, transaction, payments):
-        """A payment on a credit note is money given back: it is deducted."""
+        """Amounts collected: credit note payments deducted, POS ones in real money.
+
+        Ordinary invoices and credit notes keep the native computation, but a
+        payment on a credit note is money given back: it is deducted.
+        """
         summary = super()._get_payments_summary(transaction, payments)
         if transaction.move_type in ("out_refund", "in_refund"):
             for subtotals, _transaction in summary.values():
@@ -122,4 +126,69 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 if sum(subtotal["tax_amount"] for subtotal in subtotals) > 0:
                     for subtotal in subtotals:
                         subtotal["tax_amount"] = -subtotal["tax_amount"]
+        elif transaction.move_type == "entry":
+            self._l10n_fr_pdp_fixes_set_entry_payments(transaction, summary)
         return summary
+
+    @api.model
+    def _l10n_fr_pdp_fixes_set_entry_payments(self, transaction, summary):
+        """Replace the amounts of the payments of a POS closing entry.
+
+        Natively the part of the VAT-on-payment sales collected by a payment is
+        `payment / transaction.amount_total`. For an entry `amount_total` is the
+        sum of the debits, so a refund (booked as a debit on an income account)
+        inflates it, and the amounts no longer add up to the money collected.
+        Here the denominator is what the customers owe: the balance of the
+        receivable lines of the entry, which is the sales minus the refunds, the
+        rounding and the tips. Amounts are computed from scratch, never scaled
+        from the native ones, so a native fix of the ratio is not applied twice.
+
+        The tax breakdown comes from the VAT-on-payment lines only: a debit-basis
+        sale in the same session is not reported, whatever was paid. A payment is
+        not tied to one order, so it is spread over the rates of the session in
+        proportion to their amounts (exact when the session is fully paid).
+        """
+        tax_summary = self._get_tax_summary(
+            transaction.line_ids,
+            line_validation_function=(
+                None
+                if transaction._is_downpayment()
+                else lambda line: any(
+                    tax.tax_exigibility == "on_payment" for tax in line.tax_ids
+                )
+            ),
+        )
+        subtotals = list(tax_summary["subtotals"].values())
+        receivable = transaction.line_ids.filtered(
+            lambda line: (
+                line.account_id.account_type
+                in ("asset_receivable", "liability_payable")
+            )
+        )
+        due = sum(receivable.mapped("balance"))
+        reconciled = transaction._get_reconciled_amls()
+        # Money given back (a refund paid in cash) has the opposite sign.
+        by_payment = reconciled.grouped("move_id")
+        paid = {
+            payment: -sum(
+                by_payment.get(payment, reconciled.browse()).mapped("balance")
+            )
+            for payment in summary
+        }
+        moved = sum(abs(aml.balance) for aml in reconciled)
+        for payment, (payment_subtotals, _transaction) in summary.items():
+            if len(payment_subtotals) != len(subtotals):
+                continue  # not the breakdown known here: leave Odoo's
+            if not transaction.currency_id.is_zero(due):
+                ratio = paid[payment] / due
+            else:
+                # Sales and refunds cancel out: the money moved is shared by weight.
+                ratio = abs(paid[payment]) / moved if moved else 0.0
+            for payment_subtotal, subtotal in zip(
+                payment_subtotals, subtotals, strict=True
+            ):
+                gross = (
+                    subtotal.get("invoiced_tax_amount", subtotal["tax_amount"])
+                    + subtotal["taxable_amount"]
+                )
+                payment_subtotal["tax_amount"] = gross * ratio

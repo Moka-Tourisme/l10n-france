@@ -113,7 +113,7 @@ class TestEinvoice(TestL10nFrPdpCommon):
         move._compute_l10n_fr_pdp_has_error()
         move._compute_l10n_fr_pdp_status()
 
-    def _pay(self, move, date):
+    def _pay(self, move, date, amount=None):
         payment = (
             self.env["account.payment.register"]
             .with_context(active_model="account.move", active_ids=move.ids)
@@ -121,6 +121,7 @@ class TestEinvoice(TestL10nFrPdpCommon):
                 {
                     "journal_id": self.company_data["default_journal_bank"].id,
                     "payment_date": fields.Date.to_date(date),
+                    **({"amount": amount} if amount else {}),
                 }
             )
             ._create_payments()
@@ -171,6 +172,15 @@ class TestEinvoice(TestL10nFrPdpCommon):
         self._pay(refund, "2025-02-20")
         self.assertEqual(
             self._payment_flows_amounts(), {"20250212": 120.0, "20250220": -120.0}
+        )
+
+    def test_partial_payments_of_an_invoice_are_unchanged(self):
+        """Ordinary invoices keep Odoo's computation: 60.00 then 60.00 of 120.00."""
+        invoice = self._invoice(self.service_on_payment, partner=self.b2c_customer)
+        self._pay(invoice, "2025-02-12", amount=60.0)
+        self._pay(invoice, "2025-02-15")
+        self.assertEqual(
+            self._payment_flows_amounts(), {"20250212": 60.0, "20250215": 60.0}
         )
 
     # -------------------------------------------------------------------------
