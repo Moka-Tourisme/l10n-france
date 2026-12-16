@@ -21,7 +21,14 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         refunds are booked as debits. The native summary treats them as
         invoice lines: it extracts the VAT a second time from a tax-included
         price, and it adds the refunds instead of deducting them.
+
+        The receivable lines of the entry are payments, not sales: they are
+        left out. Odoo books the payments of an identified customer (and the
+        sales on a customer account) with the display type of a product line.
         """
+        move_lines = move_lines.filtered(
+            lambda line: not self._l10n_fr_pdp_fixes_is_entry_receivable(line)
+        )
         entry_lines = move_lines.filtered(self._l10n_fr_pdp_fixes_is_entry_line)
         if not entry_lines:
             return super()._get_tax_summary(move_lines, *args, **kwargs)
@@ -53,6 +60,13 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     @api.model
     def _l10n_fr_pdp_fixes_is_entry_line(self, line):
         return line.display_type == "product" and line.move_id.move_type == "entry"
+
+    @api.model
+    def _l10n_fr_pdp_fixes_is_entry_receivable(self, line):
+        return (
+            line.move_id.move_type == "entry"
+            and line.account_id.account_type == "asset_receivable"
+        )
 
     @api.model
     def _l10n_fr_pdp_fixes_get_missing_sign(self, line, summary):
