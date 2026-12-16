@@ -6,6 +6,9 @@ found while checking the files against the official rules.
   45.00 incl. VAT 20% was declared 31.25 excl. VAT instead of 37.50. The VAT
   declared is now the VAT booked, to the cent.
 - **POS refunds** are deducted from the declaration instead of added to it.
+- **POS payment methods that identify the customer**, and sales on a customer
+  account: the payment is no longer mistaken for a product line without VAT.
+  A sale of 42.55 paid this way was declared 0.00.
 - **POS payments** (VAT on payment): the amount of a payment of a POS session
   is the money really collected, by rate, with the refunds deducted. Odoo
   divided it by the sum of the debits of the closing entry, which a refund

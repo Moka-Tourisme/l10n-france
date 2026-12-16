@@ -266,6 +266,61 @@ class TestPosFlow(TestPoSCommon):
         self._assert_declared_is_booked(move, {20.0: [-37.5, -7.5]})
 
     # -------------------------------------------------------------------------
+    # Payment methods that identify the customer
+    # -------------------------------------------------------------------------
+
+    def test_payment_of_an_identified_customer_is_not_a_refund(self):
+        """45.00 paid with an identified method: 37.50 + 7.50, nothing at 0%."""
+        move = self._close_session([self._identified([(self.product_20_incl, 1)])])
+        self._assert_declared_is_booked(move, {20.0: [37.5, 7.5]})
+
+    def test_identified_payment_mixed_with_cash_and_a_refund(self):
+        """Identified and anonymous payments together, a real refund deducted."""
+        move = self._close_session(
+            [
+                self._identified([(self.product_20_incl, 3)]),
+                [(self.product_20_incl, 1), (self.product_20_excl, 1)],
+                [(self.product_20_incl, -1)],
+                self._identified([(self.product_20_incl, -1)]),
+            ]
+        )
+        self._assert_declared_is_booked(move, {20.0: [175.0, 35.0]})
+
+    def test_identified_payment_of_an_order_split_with_cash(self):
+        move = self._close_session(
+            [
+                {
+                    "lines": [(self.product_20_incl, 1)],
+                    "customer": self._customer(),
+                    "payments": [(self.bank_split_pm1, 20.0), (self.cash_pm1, 25.0)],
+                }
+            ]
+        )
+        self._assert_declared_is_booked(move, {20.0: [37.5, 7.5]})
+
+    def test_invoiced_order_with_an_identified_payment(self):
+        """The sale is on the invoice: the closing entry declares nothing."""
+        order = self._identified([(self.product_20_incl, 1)])
+        move = self._close_session([dict(order, invoiced=True)])
+        summary = self.env["pdp.flow.10.xml.builder"]._get_tax_summary(move.line_ids)
+        self.assertEqual(summary["taxable_amount_total"], 0.0)
+
+    def _customer(self):
+        return self.env["res.partner"].create(
+            {"name": "POS customer", "country_id": self.env.ref("base.fr").id}
+        )
+
+    def _identified(self, lines):
+        """An order paid in full with a method that identifies the customer."""
+        return {
+            "lines": lines,
+            "customer": self._customer(),
+            "payments": [
+                (self.bank_split_pm1, sum(p.lst_price * qty for p, qty in lines))
+            ],
+        }
+
+    # -------------------------------------------------------------------------
     # Payments of a POS session (VAT on payment)
     # -------------------------------------------------------------------------
 
@@ -328,6 +383,8 @@ class TestPosFlow(TestPoSCommon):
                 }
             ]
         )
+        # The sale is declared once, in full, whatever stays on the account.
+        self._assert_declared_is_booked(move, {20.0: [137.5, 27.5]})
         self._pay_customer_account(move, customer, 65.0, "2025-09-10")
         self.assertEqual(
             self._declared_payments(move),
