@@ -2,7 +2,7 @@ import logging
 import logging
 import requests
 import urllib.parse
-from requests.exceptions import ConnectionError
+from requests.exceptions import RequestException
 from odoo.exceptions import ValidationError
 from xml.etree import ElementTree
 from odoo.http import request
@@ -133,6 +133,30 @@ class PayFIPProvider(models.Model):
     # endregion
 
     # region Model methods
+    # (connexion, lecture) en secondes. Sans timeout, une panne PayFiP bloque
+    # un worker ~130 s (timeout TCP du noyau) en gardant la commande
+    # verrouillée : quelques clients suffisent à rendre le site injoignable
+    # (incident munster du 30/12/2026).
+    _payfip_soap_timeout = (5, 15)
+
+    def _payfip_soap_post(self, soap_url, soap_body):
+        """POST SOAP vers PayFiP. Renvoie la racine XML, ou None si PayFiP
+        est injoignable, trop lent ou renvoie autre chose que du XML."""
+        try:
+            response = requests.post(
+                soap_url, data=soap_body, headers={'content-type': 'text/xml'},
+                timeout=self._payfip_soap_timeout)
+        except RequestException as e:
+            _logger.warning("PayFIP web service unreachable (%s): %s", soap_url, e)
+            return None
+        try:
+            return ElementTree.fromstring(response.content)
+        except ElementTree.ParseError:
+            _logger.warning(
+                "PayFIP web service returned a non-XML response (HTTP %s): %r",
+                response.status_code, response.content[:200])
+            return None
+
     def _get_soap_url(self):
         return "https://www.payfip.gouv.fr/tpa/services/securite"
 
@@ -185,13 +209,9 @@ class PayFIPProvider(models.Model):
                 </soapenv:Body>
             </soapenv:Envelope>
             """ % (exer, email, price, numcli, object, provider_reference, saisie, urlnotif, urlredirect)
-        try:
-            response = requests.post(self._get_soap_url(), data=soap_body, headers={
-                'content-type': 'text/xml'})
-        except ConnectionError:
+        root = self._payfip_soap_post(self._get_soap_url(), soap_body)
+        if root is None:
             return id_op
-
-        root = ElementTree.fromstring(response.content)
         errors = self._get_errors_from_webservice(root)
 
         for error in errors:
@@ -228,13 +248,9 @@ class PayFIPProvider(models.Model):
             </soapenv:Envelope>
             """ % idOp
 
-        try:
-            soap_response = requests.post(soap_url, data=soap_body, headers={
-                'content-type': 'text/xml'})
-        except ConnectionError:
+        root = self._payfip_soap_post(soap_url, soap_body)
+        if root is None:
             return data
-
-        root = ElementTree.fromstring(soap_response.content)
         errors = self._get_errors_from_webservice(root)
         for error in errors:
             _logger.error(
@@ -311,14 +327,9 @@ class PayFIPProvider(models.Model):
             self.payfip_customer_number
         )
 
-        try:
-            soap_response = requests.post(soap_url, data=soap_body, headers={
-                'content-type': 'text/xml'})
-
-        except ConnectionError:
+        root = self._payfip_soap_post(soap_url, soap_body)
+        if root is None:
             return False, error
-
-        root = ElementTree.fromstring(soap_response.content)
         fault = root.find(
             './/S:Fault', {'S': 'http://schemas.xmlsoap.org/soap/envelope/'})
 
