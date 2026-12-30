@@ -5,7 +5,7 @@ from werkzeug import urls
 
 from odoo import _, api, fields, models
 from odoo.tools import float_round
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from ..controllers.main import PayFIPController
 
@@ -65,6 +65,12 @@ class PayFIPTransaction(models.Model):
             res.provider_reference = provider_reference
             idop = res.provider_id.payfip_get_id_op_from_web_service(
                 email, amount, reference, provider_reference)
+            if not idop:
+                # Sans idOp, PayFiP refuserait de toute façon le paiement :
+                # on le dit au client plutôt que de l'y envoyer.
+                raise UserError(_(
+                    "The PayFiP payment service is temporarily unavailable. "
+                    "Please try again in a few minutes."))
             res.payfip_operation_identifier = idop
         return res
 

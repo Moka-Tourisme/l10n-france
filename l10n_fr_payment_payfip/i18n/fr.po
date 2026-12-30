@@ -225,3 +225,10 @@ msgstr "Inconnu"
 msgid "You will be redirected to the PayFIP website after clicking on the payment button."
 msgstr "Vous allez être redirigé vers le site internet de PayFIP après avoir cliqué sur le bouton de paiement."
 
+
+#. module: l10n_fr_payment_payfip
+#. odoo-python
+#: code:addons/l10n_fr_payment_payfip/models/payment_transaction.py:0
+#, python-format
+msgid "The PayFiP payment service is temporarily unavailable. Please try again in a few minutes."
+msgstr "Le service de paiement PayFiP est momentanément indisponible. Merci de réessayer dans quelques minutes."
